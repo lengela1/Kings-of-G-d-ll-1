@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kings of the Gym</title>
+    <style>
+        /* Világos, edzőtermi stílus: Acélszürke, tiszta fehér és energikus narancs */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f7;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 800px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border-top: 8px solid #2c3e50;
+            position: relative;
+        }
+
+        .header {
+            background-color: #ecf0f1;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #bdc3c7;
+        }
+
+        .header h1 {
+            margin: 0;
+            color: #2c3e50;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 24px;
+        }
+
+        .header p {
+            margin: 5px 0 0;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background-color: #e0e0e0;
+            width: 100%;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: #e67e22;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-section {
+            padding: 30px;
+        }
+
+        /* Felső gombok sávja (Szószedet) */
+        .top-controls {
+            text-align: right;
+            margin-bottom: 10px;
+        }
+
+        .vocab-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .vocab-btn:hover {
+            background-color: #2980b9;
+        }
+
+        .question-container {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            background-color: #fdfefe;
+            padding: 15px;
+            border-left: 4px solid #3498db;
+            border-radius: 4px;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.5;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .speaker-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #3498db;
+            transition: transform 0.2s;
+            padding: 0 10px;
+        }
+
+        .speaker-btn:hover {
+            transform: scale(1.2);
+            color: #2980b9;
+        }
+
+        .tip-toggle-btn {
+            background-color: #f3e5f5;
+            color: #8e44ad;
+            border: 1px solid #d7bde2;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tip-toggle-btn:hover {
+            background-color: #e8daea;
+        }
+
+        .angela-tip-box {
+            margin-bottom: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            display: none;
+            font-size: 15px;
+            line-height: 1.5;
+            background-color: #faf5fb; 
+            border-left: 5px solid #8e44ad;
+            color: #2c3e50;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .angela-tip-box.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        .angela-header {
+            font-weight: bold;
+            color: #8e44ad;
+            margin-bottom: 5px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background-color: #f8f9fa;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #34495e;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #e67e22;
+            color: #fff;
+            border-color: #e67e22;
+            transform: translateY(-2px);
+        }
+
+        .option-btn:hover:not(:disabled) .option-speaker {
+            color: #fff;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .option-btn.correct {
+            background-color: #27ae60;
+            color: white;
+            border-color: #27ae60;
+        }
+
+        .option-btn.wrong {
+            background-color: #c0392b;
+            color: white;
+            border-color: #c0392b;
+        }
+
+        .option-speaker {
+            font-size: 20px;
+            color: #7f8c8d;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .option-speaker:hover {
+            transform: scale(1.2);
+        }
+
+        .answer-status {
+            font-weight: bold;
+            font-size: 18px;
+            margin-top: 15px;
+            display: none;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .status-correct { background-color: #e8f8f5; color: #1e8449; border-left: 4px solid #27ae60; display: block; }
+        .status-wrong { background-color: #fdedec; color: #922b21; border-left: 4px solid #c0392b; display: block; }
+
+        .next-btn {
+            margin-top: 20px;
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            float: right;
+            display: none;
+            text-transform: uppercase;
+        }
+
+        .next-btn:hover {
+            background-color: #34495e;
+        }
+
+        .result-section {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .result-section h2 {
+            font-size: 32px;
+            color: #2c3e50;
+        }
+
+        .score-display {
+            font-size: 48px;
+            font-weight: bold;
+            color: #e67e22;
+            margin: 20px 0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #2c3e50;
+            color: white;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .restart-btn {
+            background-color: #e67e22;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            background-color: #d35400;
+        }
+
+        .clearfix::after {
+            content: "";
+            clear: both;
+            display: table;
+        }
+
+        /* Szószedet Modal Stílusok */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(0,0,0,0.6); 
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            padding: 20px 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            position: relative;
+            animation: slideIn 0.3s;
+        }
+
+        .close-btn {
+            color: #7f8c8d;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .close-btn:hover,
+        .close-btn:focus {
+            color: #c0392b;
+            text-decoration: none;
+        }
+
+        .vocab-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .vocab-table th, .vocab-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .vocab-table th {
+            background-color: #2c3e50;
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+
+        .vocab-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .vocab-table tr:hover {
+            background-color: #f1f2f6;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1>Kings of the Gym</h1>
+        <p>Sándor & Hunor's Training Day</p>
+    </div>
+    
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div class="quiz-section" id="quiz-section">
+        
+        <div class="top-controls">
+            <span id="question-counter" style="color: #7f8c8d; font-size: 14px; font-weight: bold; float: left; margin-top: 8px;"></span>
+            <button class="vocab-btn" onclick="openVocab()">📖 Szószedet</button>
+        </div>
+        <div class="clearfix" style="margin-bottom: 10px;"></div>
+
+        <div class="question-container">
+            <p class="question-text" id="question-text">Kérdés betöltése...</p>
+            <button class="speaker-btn" onclick="speakCurrentQuestion()" title="Kérdés felolvasása">🔊</button>
+        </div>
+
+        <button class="tip-toggle-btn" id="tip-toggle-btn" onclick="toggleTip()">💡 Angéla tippje (Mutasd)</button>
+        
+        <div class="angela-tip-box" id="angela-tip-box">
+            <div class="angela-header">👩‍🏫 Segítség a megoldáshoz:</div>
+            <p id="angela-tip-text" style="margin: 5px 0 0 0;"></p>
+        </div>
+        
+        <div class="options-grid" id="options-grid">
+            </div>
+
+        <div id="answer-status" class="answer-status"></div>
+
+        <div class="clearfix">
+            <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question ➔</button>
+        </div>
+    </div>
+
+    <div class="result-section" id="result-section">
+        <h2>Workout Complete!</h2>
+        <div class="badge" id="badge-display">Gym Rat</div>
+        <div class="score-display">
+            <span id="final-score">0</span> / 30
+        </div>
+        <p id="result-message" style="font-size: 18px; color: #34495e; line-height: 1.6; max-width: 600px; margin: 0 auto;"></p>
+        <button class="restart-btn" onclick="restartQuiz()">Train Again</button>
+    </div>
+</div>
+
+<div id="vocabModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeVocab()">&times;</span>
+        <h2 style="color: #2c3e50; margin-top: 0;">🏋️‍♂️ Gym Vocabulary / Szószedet</h2>
+        <p style="color: #7f8c8d; font-size: 14px;">Tanulj menet közben! Kattints a hangszóróra, ha nem vagy biztos a kiejtésben.</p>
+        <table class="vocab-table">
+            <thead>
+                <tr>
+                    <th>Angol kifejezés</th>
+                    <th>Magyar jelentés</th>
+                </tr>
+            </thead>
+            <tbody id="vocab-table-body">
+                </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Felolvasó
+    function speakText(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel(); 
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US'; 
+            utterance.rate = 0.85; 
+            window.speechSynthesis.speak(utterance);
+        } else {
+            alert("A böngésződ sajnos nem támogatja a felolvasást.");
+        }
+    }
+
+    function speakCurrentQuestion() {
+        const currentQText = questions[currentQuestionIndex].q;
+        const speakableText = currentQText.replace("______", "blank");
+        speakText(speakableText);
+    }
+
+    // Szószedet Modal kezelése
+    const vocabModal = document.getElementById("vocabModal");
+    function openVocab() { vocabModal.style.display = "block"; }
+    function closeVocab() { vocabModal.style.display = "none"; }
+    
+    // Ha a modalon kívülre kattint, bezáródik
+    window.onclick = function(event) {
+        if (event.target == vocabModal) {
+            closeVocab();
+        }
+    }
+
+    // Szószedet adatai
+    const vocabularyList = [
+        { en: "amazing", hu: "elképesztő, bámulatos" },
+        { en: "beast", hu: "vadállat, szörnyeteg (brutálisan edz)" },
+        { en: "belly", hu: "has" },
+        { en: "bend", hu: "hajlít" },
+        { en: "bicep curl", hu: "bicepszgyakorlat, karhajlítás" },
+        { en: "bulking", hu: "tömegelés" },
+        { en: "chalk", hu: "magnézia, kréta (csúszásgátló)" },
+        { en: "chest", hu: "mellkas, mellizom" },
+        { en: "committed", hu: "elkötelezett" },
+        { en: "count", hu: "számol" },
+        { en: "cutting", hu: "szálkásítás, diétás fázis" },
+        { en: "dedication", hu: "elhivatottság" },
+        { en: "DOMS", hu: "izomláz (késleltetett izomfájdalom)" },
+        { en: "dumbbell", hu: "egykezes súlyzó" },
+        { en: "exercise", hu: "gyakorlat, testmozgás" },
+        { en: "fat", hu: "zsír" },
+        { en: "gain", hu: "eredmény, fejlődés, izomnövekedés" },
+        { en: "give up", hu: "felad (valamit)" },
+        { en: "gym rat", hu: "terembubus, edzésfüggő" },
+        { en: "heavy", hu: "nehéz (súly)" },
+        { en: "knee", hu: "térd" },
+        { en: "locker room", hu: "öltöző" },
+        { en: "muscle", hu: "izom" },
+        { en: "nails (tough as nails)", hu: "szög (kemény, mint a szög)" },
+        { en: "PB (Personal Best)", hu: "egyéni csúcs" },
+        { en: "persistence", hu: "kitartás, állhatatosság" },
+        { en: "plates", hu: "súlytárcsák" },
+        { en: "push one's limits", hu: "feszegeti a határait" },
+        { en: "rep (repetition)", hu: "ismétlés" },
+        { en: "rest", hu: "pihenő / pihenni" },
+        { en: "ripped", hu: "szálkás, nagyon izmos" },
+        { en: "set", hu: "sorozat" },
+        { en: "share", hu: "megoszt" },
+        { en: "slip", hu: "megcsúszik" },
+        { en: "sore", hu: "fájó, érzékeny (izom)" },
+        { en: "spotter", hu: "segítő, biztosító" },
+        { en: "squat", hu: "guggolás" },
+        { en: "stretching", hu: "nyújtás" },
+        { en: "tough", hu: "kemény, szívós" },
+        { en: "treadmill", hu: "futópad" },
+        { en: "triceps", hu: "tricepsz" },
+        { en: "use (using)", hu: "használ (éppen használja)" },
+        { en: "warm-up", hu: "bemelegítés" },
+        { en: "weight", hu: "súly" },
+        { en: "wimp", hu: "puding, gyenge ember" },
+        { en: "work in", hu: "beszáll, beváltózik egy géphez" }
+    ];
+
+    // Szószedet táblázat feltöltése
+    const vocabTbody = document.getElementById("vocab-table-body");
+    vocabularyList.forEach(item => {
+        const row = document.createElement("tr");
+        
+        // Angol oszlop hangszóróval
+        const enCell = document.createElement("td");
+        enCell.innerHTML = `<strong>${item.en}</strong> <button onclick="speakText('${item.en.replace(/'/g, "\\'")}')" style="background:none; border:none; cursor:pointer; font-size:16px;">🔊</button>`;
+        
+        // Magyar oszlop
+        const huCell = document.createElement("td");
+        huCell.innerText = item.hu;
+        
+        row.appendChild(enCell);
+        row.appendChild(huCell);
+        vocabTbody.appendChild(row);
+    });
+
+    const questions = [
+        { q: "Sándor is looking at the heavy weights. Hunor says: 'Don't be a ______, Dad! I will help you.'", options: ["wimp", "beast", "pro"], correct: 0, tip: "Gondolj egy szóra, ami olyasmit jelent, hogy 'puha' vagy 'gyáva', és W-vel kezdődik." },
+        { q: "Sándor watches Hunor lift 100kg. He says: 'Son, you are tough as ______!'", options: ["nails", "glass", "snow"], correct: 0, tip: "Keresd azt a szót, ami fémből készült szögeket jelent angolul." },
+        { q: "Hunor says: 'Okay Dad, let's start with a 10-minute ______ on the bikes.'", options: ["warm-up", "cool-down", "nap"], correct: 0, tip: "Melyik összetett szó tartalmazza a 'meleg' (warm) szót?" },
+        { q: "Sándor is doing bicep curls. Hunor counts: '8, 9... one more ______, Dad!'", options: ["rep", "set", "lap"], correct: 0, tip: "Ez a szó a 'repetition' (ismétlés) szó első három betűje." },
+        { q: "Sándor finishes 10 reps. Hunor says: 'Rest for a minute, then we start the next ______.'", options: ["set", "match", "round"], correct: 0, tip: "Keresd az S-sel kezdődő, rövidebb szót, ami sorozatot jelent." },
+        { q: "Sándor tries the bench press. Hunor stands behind him. Hunor is the ______.", options: ["spotter", "waiter", "driver"], correct: 0, tip: "Ez a kifejezés a 'spot' (kiszúr/megfigyel) igéből származik." },
+        { q: "Hunor is impressed: 'Dad, your ______ is amazing. You never give up!'", options: ["persistence", "laziness", "fear"], correct: 0, tip: "A három közül melyik jelent pozitív tulajdonságot (kitartást)?" },
+        { q: "Sándor says: 'I want to be fit.' Hunor replies: 'I love your ______, Dad.'", options: ["dedication", "excuses", "hat"], correct: 0, tip: "Keresd a 'dedicate' (szentel valaminek) igéből képzett főnevet." },
+        { q: "What is the machine for running called?", options: ["treadmill", "barbell", "bike"], correct: 0, tip: "A szó a 'tread' (lépked) és a 'mill' (malom) szavakból áll össze." },
+        { q: "Next morning Sándor says: 'Hunor, my legs are so sore!' He has ______.", options: ["DOMS", "Gains", "A cold"], correct: 0, tip: "Keresd a csupa nagybetűvel írt mozaikszót." },
+        { q: "Hunor smiles: 'Don't worry Dad, no pain, no ______!'", options: ["gain", "rain", "game"], correct: 0, tip: "Melyik szó rímel tökéletesen a 'pain' szóra?" },
+        { q: "What exercise is Sándor doing if he is bending his knees with a weight?", options: ["squat", "push-up", "pull-up"], correct: 0, tip: "A guggolás angolul S-sel kezdődik, és Q a második betűje." },
+        { q: "Hunor is at the gym 6 days a week. He is a real ______.", options: ["gym rat", "gym mouse", "gym bird"], correct: 0, tip: "Melyik rágcsálót szokták angolul a túlbuzgó kondisokra mondani (patkány)?" },
+        { q: "Sándor asks a guy: 'Are you ______ this machine, or can I use it?'", options: ["using", "fixing", "selling"], correct: 0, tip: "A 'use' (használ) ige folyamatos (-ing) alakjára van szükség." },
+        { q: "Sándor wants to share the cable machine: 'Can I ______ in, please?'", options: ["work", "sit", "run"], correct: 0, tip: "Olyan szó kell, ami alapvetően 'munkát' jelent angolul." },
+        { q: "Sándor picks up a 10kg weight for one hand. It is a:", options: ["dumbbell", "barbell", "plate"], correct: 0, tip: "Keresd a szót, aminek az első fele 'dumb' (néma)." },
+        { q: "Hunor puts 3 iron circles on each side of the long bar. These are:", options: ["plates", "dishes", "coins"], correct: 0, tip: "Ugyanaz a szó, mint amit a konyhában a lapos tányérokra használunk." },
+        { q: "Sándor lifts more than last week. He says: 'Hunor, I have a new ______!'", options: ["PB", "PC", "TV"], correct: 0, tip: "A 'Personal Best' (egyéni csúcs) szó kezdőbetűit keresd." },
+        { q: "Hunor is 'ripped'. This means he has low fat and high ______.", options: ["muscle", "water", "sugar"], correct: 0, tip: "M-mel kezdődik és azt jelenti: izom." },
+        { q: "Sándor is training like a monster. Hunor says: 'Dad, you are in ______ mode!'", options: ["beast", "cat", "slow"], correct: 0, tip: "Olyan szó, mint a Szépség és a Szörnyetegben a 'Szörnyeteg'." },
+        { q: "Sándor wants to lose some belly fat. He is starting a ______ phase.", options: ["cutting", "bulking", "sleeping"], correct: 0, tip: "A 'cut' (vág) ige folyamatos alakját keresd." },
+        { q: "Hunor wants to get bigger and stronger. He is ______.", options: ["bulking", "fainting", "shrinking"], correct: 0, tip: "Keresd azt a szót, amit a 'bulk' (tömeg) szóból képeztek." },
+        { q: "Sándor puts his towel and water in the ______.", options: ["locker room", "kitchen", "garden"], correct: 0, tip: "Melyik kifejezésben szerepel a 'lock' (zár) szó?" },
+        { q: "Hunor uses 'chalk' so the barbell doesn't ______.", options: ["slip", "sing", "melt"], correct: 0, tip: "S-sel kezdődik, és csúszást jelent." },
+        { q: "Sándor is doing 'push-ups'. These are good for his chest and ______.", options: ["triceps", "toes", "ears"], correct: 0, tip: "A kar hátsó izmának latin eredetű neve kell ide." },
+        { q: "Sándor is no longer a 'wimp'. Now he is as ______ as Hunor.", options: ["tough", "soft", "lazy"], correct: 0, tip: "A 'soft' (puha) vagy 'weak' (gyenge) ellentétét keresed. T-vel kezdődik." },
+        { q: "Hunor says: 'Dad, you are so ______ to this program. I'm proud of you!'", options: ["committed", "bored", "angry"], correct: 0, tip: "C-vel kezdődik, a jelentése: elkötelezett." },
+        { q: "How many ______ do you have left? - asks Sándor from a guy.", options: ["sets", "reps", "balls"], correct: 0, tip: "Melyik rövid szó jelenti a sorozatokat?" },
+        { q: "At the end of the workout, Sándor and Hunor do some ______.", options: ["stretching", "fighting", "running"], correct: 0, tip: "A 'stretch' (nyújt) ige folyamatos (-ing) alakja." },
+        { q: "Hunor's final words: 'Dad, you really ______ your limits today!'", options: ["pushed", "missed", "lost"], correct: 0, tip: "A 'push' (tol/nyom) ige múlt idejű alakja lesz a helyes." }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const questionText = document.getElementById("question-text");
+    const optionsGrid = document.getElementById("options-grid");
+    const tipToggleBtn = document.getElementById("tip-toggle-btn");
+    const angelaTipBox = document.getElementById("angela-tip-box");
+    const angelaTipText = document.getElementById("angela-tip-text");
+    const answerStatus = document.getElementById("answer-status");
+    const nextBtn = document.getElementById("next-btn");
+    const progress = document.getElementById("progress");
+    const questionCounter = document.getElementById("question-counter");
+    
+    const quizSection = document.getElementById("quiz-section");
+    const resultSection = document.getElementById("result-section");
+
+    const praises = ["Good job", "Great", "Awesome", "Excellent", "Well done", "Fantastic work"];
+    const encouragements = ["Keep pushing", "Don't give up", "You'll get the next one", "Keep it up", "Stay focused"];
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function toggleTip() {
+        if (angelaTipBox.classList.contains('show')) {
+            angelaTipBox.classList.remove('show');
+            tipToggleBtn.innerHTML = "💡 Angéla tippje (Mutasd)";
+        } else {
+            angelaTipBox.classList.add('show');
+            tipToggleBtn.innerHTML = "💡 Angéla tippje (Elrejt)";
+        }
+    }
+
+    function loadQuestion() {
+        const q = questions[currentQuestionIndex];
+        questionText.innerHTML = `"${q.q}"`;
+        questionCounter.innerText = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+        progress.style.width = `${(currentQuestionIndex / questions.length) * 100}%`;
+        
+        optionsGrid.innerHTML = '';
+        
+        angelaTipBox.classList.remove('show');
+        tipToggleBtn.innerHTML = "💡 Angéla tippje (Mutasd)";
+        tipToggleBtn.style.display = "inline-flex"; 
+        angelaTipText.innerText = q.tip;
+
+        answerStatus.style.display = 'none';
+        nextBtn.style.display = 'none';
+
+        let optionsWithIndex = q.options.map((opt, index) => {
+            return { text: opt, originalIndex: index };
+        });
+        
+        shuffleArray(optionsWithIndex);
+
+        optionsWithIndex.forEach((optObj) => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            
+            const textSpan = document.createElement("span");
+            textSpan.innerText = optObj.text;
+            btn.appendChild(textSpan);
+
+            const speakerBtn = document.createElement("span");
+            speakerBtn.innerText = "🔊";
+            speakerBtn.className = "option-speaker";
+            speakerBtn.title = "Kiejtés";
+            speakerBtn.onclick = (e) => {
+                e.stopPropagation(); 
+                speakText(optObj.text);
+            };
+            btn.appendChild(speakerBtn);
+
+            btn.onclick = () => checkAnswer(btn, optObj.originalIndex, q.correct);
+            optionsGrid.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedBtn, selectedIndex, correctIndex) {
+        const buttons = optionsGrid.querySelectorAll('.option-btn');
+        buttons.forEach(btn => btn.disabled = true);
+        
+        tipToggleBtn.style.display = 'none';
+        angelaTipBox.classList.remove('show');
+
+        answerStatus.style.display = 'block';
+
+        if (selectedIndex === correctIndex) {
+            selectedBtn.classList.add('correct');
+            score++;
+            
+            const randomPraise = praises[Math.floor(Math.random() * praises.length)];
+            answerStatus.innerHTML = `<span class="status-correct">✅ Helyes válasz! ${randomPraise}, SaSa!</span>`;
+        } else {
+            selectedBtn.classList.add('wrong');
+            buttons.forEach(btn => {
+                const originalOptText = questions[currentQuestionIndex].options[correctIndex];
+                if(btn.firstChild.innerText === originalOptText) {
+                    btn.classList.add('correct');
+                }
+            });
+            
+            const randomEncouragement = encouragements[Math.floor(Math.random() * encouragements.length)];
+            answerStatus.innerHTML = `<span class="status-wrong">❌ Helytelen! ${randomEncouragement}, SaSa!</span>`;
+        }
+        
+        nextBtn.style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        quizSection.style.display = 'none';
+        resultSection.style.display = 'block';
+        progress.style.width = '100%';
+        
+        document.getElementById("final-score").innerText = score;
+        
+        const badgeDisplay = document.getElementById("badge-display");
+        const resultMessage = document.getElementById("result-message");
+        
+        if (score === 30) {
+            badgeDisplay.innerText = "🏆 Beast Mode Activated";
+            badgeDisplay.style.backgroundColor = "#27ae60";
+            resultMessage.innerHTML = "Tökéletes teljesítmény, SaSa! Hunor nagyon büszke rád, te vagy az edzőterem igazi királya. <strong>Tough as nails!</strong>";
+        } else if (score >= 20) {
+            badgeDisplay.innerText = "💪 Dedicated Lifter";
+            badgeDisplay.style.backgroundColor = "#e67e22";
+            resultMessage.innerHTML = "Nagyon szép munka, SaSa! Megvan benned az elhivatottság. Még egy kis gyakorlás, és profi leszel a teremben.";
+        } else if (score >= 10) {
+            badgeDisplay.innerText = "🏃 Gym Novice";
+            badgeDisplay.style.backgroundColor = "#3498db";
+            resultMessage.innerHTML = "Mindenki kezdi valahol, SaSa! Az első lépést már megtetted. A lényeg a <em>persistence</em> (kitartás).";
+        } else {
+            badgeDisplay.innerText = "🛋️ Couch Potato... for now";
+            badgeDisplay.style.backgroundColor = "#c0392b";
+            resultMessage.innerHTML = "Ne légy puding (wimp)! Pattanj fel a kanapéról, nézd át a kifejezéseket, és fuss neki újra. Hunor számít rád, SaSa!";
+        }
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        quizSection.style.display = 'block';
+        resultSection.style.display = 'none';
+        loadQuestion();
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
